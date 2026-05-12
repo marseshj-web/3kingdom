@@ -1,0 +1,20 @@
+{
+  "id": "189_yellow_turbans",
+  "nameZh": "黃巾の亂",
+  "nameEn": "Yellow Turban Rebellion",
+  "year": 189,
+  "month": 4,
+  "description": "漢의 황건적 난이 천하를 뒤흔들고 있다. 동탁이 낙양을 장악한 가운데 각지의 제후들이 세력을 키우고 있다.",
+  "kingdoms": [
+    { "id": 1, "nameZh": "董卓", "nameEn": "Dong Zhuo", "color": 14774504, "rulerOfficerId": 1, "aiPersonality": "aggressive", "provinceIds": [1, 2, 4, 7, 8, 13] },
+    { "id": 2, "nameZh": "袁術", "nameEn": "Yuan Shu",  "color": 16764108, "rulerOfficerId": 10, "aiPersonality": "expansionist", "provinceIds": [3] },
+    { "id": 3, "nameZh": "袁紹", "nameEn": "Yuan Shao", "color": 9699539, "rulerOfficerId": 11, "aiPersonality": "diplomatic", "provinceIds": [5, 9, 10] },
+    { "id": 4, "nameZh": "公孫瓚", "nameEn": "Gongsun Zan", "color": 5636095, "rulerOfficerId": 20, "aiPersonality": "aggressive", "provinceIds": [6] },
+    { "id": 5, "nameZh": "公孫度", "nameEn": "Gongsun Du",  "color": 4473924, "rulerOfficerId": 25, "aiPersonality": "defensive", "provinceIds": [11] },
+    { "id": 6, "nameZh": "張魯", "nameEn": "Zhang Lu",   "color": 8421504, "rulerOfficerId": 30, "aiPersonality": "defensive", "provinceIds": [12] },
+    { "id": 7, "nameZh": "陶謙", "nameEn": "Tao Qian",   "color": 16760576, "rulerOfficerId": 35, "aiPersonality": "defensive", "provinceIds": [14] },
+    { "id": 8, "nameZh": "劉表", "nameEn": "Liu Biao",   "color": 6553855, "rulerOfficerId": 40, "aiPersonality": "defensive", "provinceIds": [15, 16] },
+    { "id": 9, "nameZh": "劉焉", "nameEn": "Liu Yan",    "color": 16744448, "rulerOfficerId": 45, "aiPersonality": "defensive", "provinceIds": [17, 18] },
+    { "id": 10, "nameZh": "袁胤", "nameEn": "Wu / Jiangnan", "color": 16711935, "rulerOfficerId": 50, "aiPersonality": "expansionist", "provinceIds": [20, 21, 24, 25] }
+  ]
+}

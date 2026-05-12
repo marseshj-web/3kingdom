@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>삼국지 — 三國志</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; overflow: hidden; background: #1a1008; }
+      canvas { display: block; }
+
+      #province-panel .stat-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 2px 0;
+      }
+      .bar {
+        display: inline-block;
+        width: calc(var(--v, 0) * 0.9px);
+        max-width: 90px;
+        height: 6px;
+        background: linear-gradient(to right, #f5c842, #8b6914);
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
