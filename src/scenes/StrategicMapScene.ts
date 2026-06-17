@@ -11,9 +11,11 @@ import { ArmyPanel } from '../ui/dialogs/ArmyPanel';
 import { RaiseArmyDialog } from '../ui/dialogs/RaiseArmyDialog';
 import { DiplomacyDialog } from '../ui/dialogs/DiplomacyDialog';
 import { RecruitDialog } from '../ui/dialogs/RecruitDialog';
+import { SaveLoadDialog } from '../ui/dialogs/SaveLoadDialog';
 import { TurnSystem } from '../systems/TurnSystem';
 import { MilitarySystem } from '../systems/MilitarySystem';
 import { RecruitSystem } from '../systems/RecruitSystem';
+import { saveManager } from '../core/SaveManager';
 import { bus } from '../core/EventBus';
 import type { ProvinceClickEvent } from '../map/MapInteraction';
 import type { ArmySelectEvent } from '../map/ArmyTokenLayer';
@@ -38,6 +40,7 @@ export class StrategicMapScene {
   private raiseArmyDialog: RaiseArmyDialog;
   private diplomacyDialog: DiplomacyDialog;
   private recruitDialog: RecruitDialog;
+  private saveLoadDialog: SaveLoadDialog;
   private turnSystem: TurnSystem;
   private militarySystem: MilitarySystem;
   private recruitSystem: RecruitSystem;
@@ -76,6 +79,8 @@ export class StrategicMapScene {
       onEndTurn: () => this.endTurn(),
       onOpenDiplomacy: () => this.diplomacyDialog.show(state),
       onOpenRecruit: () => this.recruitDialog.show(state),
+      onOpenSave: () => this.saveLoadDialog.show('save', this.state),
+      onOpenLoad: () => this.saveLoadDialog.show('load', this.state),
     });
     this.panel = new ProvincePanel(document.body, (pid) => this.iaDialog.show(pid, state));
     this.iaDialog = new InternalAffairsDialog(document.body);
@@ -96,6 +101,14 @@ export class StrategicMapScene {
       document.body,
       this.recruitSystem,
       () => this.hud.update(state),
+    );
+    this.saveLoadDialog = new SaveLoadDialog(
+      document.body,
+      saveManager,
+      async (slot) => {
+        const data = await saveManager.load(slot);
+        if (data) window.dispatchEvent(new CustomEvent('game:reload', { detail: { saved: data } }));
+      },
     );
 
     // --- Event wiring ---
@@ -150,6 +163,7 @@ export class StrategicMapScene {
         this.armyPanel.hide();
         this.diplomacyDialog.hide();
         this.recruitDialog.hide();
+        this.saveLoadDialog.hide();
       }
     });
 
@@ -172,7 +186,11 @@ export class StrategicMapScene {
 
     if (summary.outcome) {
       this.showGameOver(summary.outcome);
+      return;
     }
+
+    // 자동저장 (실패해도 진행)
+    void saveManager.autosave(this.state).catch(err => console.warn('autosave failed', err));
   }
 
   private showGameOver(outcome: GameOutcome): void {

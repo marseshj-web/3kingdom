@@ -6,6 +6,8 @@ export interface HUDActions {
   onEndTurn: () => void;
   onOpenDiplomacy: () => void;
   onOpenRecruit: () => void;
+  onOpenSave: () => void;
+  onOpenLoad: () => void;
 }
 
 export class StrategicHUD {
@@ -55,8 +57,13 @@ export class StrategicHUD {
 
     const diplomacyBtn = this.makeMenuBtn('외교 (D)', actions.onOpenDiplomacy);
     const recruitBtn = this.makeMenuBtn('등용 (R)', actions.onOpenRecruit);
+    const saveBtn = this.makeMenuBtn('저장 (S)', actions.onOpenSave);
+    const loadBtn = this.makeMenuBtn('불러오기 (L)', actions.onOpenLoad);
 
-    this.el.append(this.kingdomEl, this.dateEl, this.goldEl, this.foodEl, diplomacyBtn, recruitBtn, this.endTurnBtn);
+    this.el.append(
+      this.kingdomEl, this.dateEl, this.goldEl, this.foodEl,
+      diplomacyBtn, recruitBtn, saveBtn, loadBtn, this.endTurnBtn,
+    );
     container.appendChild(this.el);
 
     bus.on<MonthAdvancedEvent>('turn:month:advanced', ({ year, month }) => {
@@ -69,6 +76,8 @@ export class StrategicHUD {
       if (e.key === 'e' || e.key === 'E') onEndTurn();
       else if (e.key === 'd' || e.key === 'D') actions.onOpenDiplomacy();
       else if (e.key === 'r' || e.key === 'R') actions.onOpenRecruit();
+      else if (e.key === 's' || e.key === 'S') actions.onOpenSave();
+      else if (e.key === 'l' || e.key === 'L') actions.onOpenLoad();
     });
   }
 

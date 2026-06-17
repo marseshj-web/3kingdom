@@ -1,8 +1,14 @@
 import type { ScenarioData, KingdomData } from '../data/scenarios/ScenarioData';
+import type { SaveMeta } from '../core/SaveManager';
 
 export interface StartOptions {
   scenarioId: string;
   playerKingdomId: number;
+}
+
+export interface ContinueOption {
+  meta: SaveMeta;
+  onContinue: () => Promise<void>;
 }
 
 export class TitleScreen {
@@ -11,11 +17,17 @@ export class TitleScreen {
   private selectedScenarioId: string;
   private selectedKingdomId: number | null = null;
   private onStart: (opts: StartOptions) => void;
+  private continueOption: ContinueOption | null;
 
-  constructor(scenarios: ScenarioData[], onStart: (opts: StartOptions) => void) {
+  constructor(
+    scenarios: ScenarioData[],
+    onStart: (opts: StartOptions) => void,
+    continueOption: ContinueOption | null = null,
+  ) {
     this.scenarios = scenarios;
     this.selectedScenarioId = scenarios[0].id;
     this.onStart = onStart;
+    this.continueOption = continueOption;
 
     this.el = document.createElement('div');
     this.el.id = 'title-screen';
@@ -46,11 +58,46 @@ export class TitleScreen {
     subtitle.style.cssText = 'font-size: 18px; color: #c8b080; margin-bottom: 32px; letter-spacing: 6px;';
 
     this.el.append(title, subtitle);
+    if (this.continueOption) this.renderContinueSection();
     this.renderScenarioSection();
     this.renderKingdomSection();
     this.renderStartButton();
 
     document.body.appendChild(this.el);
+  }
+
+  private renderContinueSection(): void {
+    if (!this.continueOption) return;
+    const m = this.continueOption.meta;
+    const hex = '#' + m.kingdomColor.toString(16).padStart(6, '0');
+    const wrap = document.createElement('div');
+    wrap.style.cssText = `
+      margin-bottom: 24px; padding: 12px 16px;
+      background: rgba(40,30,15,0.85); border: 1px solid #8b6914;
+      display: flex; align-items: center; gap: 14px;
+      max-width: 520px;
+    `;
+    const swatch = document.createElement('div');
+    swatch.style.cssText = `width:18px;height:18px;background:${hex};border:1px solid #fff5;`;
+    const info = document.createElement('div');
+    info.style.cssText = 'flex:1;font-size:13px;line-height:1.5;';
+    const savedAt = new Date(m.savedAt).toLocaleString('ko-KR', {
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    });
+    info.innerHTML = `
+      <div style="color:#f5c842;font-size:14px;">자동 저장 — ${m.kingdomName} · ${m.dateLabel}</div>
+      <div style="color:#a89880;font-size:11px;">경과 ${m.turnCount}월 · 저장 ${savedAt}</div>
+    `;
+    const btn = document.createElement('button');
+    btn.textContent = '이어하기';
+    btn.style.cssText = `
+      padding: 8px 22px; background: #8b3a10;
+      border: 1px solid #f5c842; color: #f5c842;
+      font-family: serif; font-size: 14px; cursor: pointer; letter-spacing: 2px;
+    `;
+    btn.onclick = () => { void this.continueOption!.onContinue(); };
+    wrap.append(swatch, info, btn);
+    this.el.appendChild(wrap);
   }
 
   private renderScenarioSection(): void {
