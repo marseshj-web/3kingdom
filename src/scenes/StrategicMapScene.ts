@@ -20,8 +20,7 @@ import type { ArmySelectEvent } from '../map/ArmyTokenLayer';
 import type { ProvinceData } from '../data/provinces/ProvinceData';
 import type { KingdomData } from '../data/scenarios/ScenarioData';
 import type { GameState } from '../models/GameState';
-import type { BattleReport } from '../systems/CombatResolver';
-import type { GameOutcome } from '../systems/TurnSystem';
+import type { GameOutcome, TurnSummary } from '../systems/TurnSystem';
 
 const MAP_COLS = 22;
 const MAP_ROWS = 20;
@@ -169,7 +168,7 @@ export class StrategicMapScene {
     );
     if (this.iaDialog.isVisible) this.iaDialog.refresh();
     if (this.armyPanel.isVisible) this.armyPanel.refresh();
-    this.showTurnSummary(summary.battles);
+    this.showTurnSummary(summary);
 
     if (summary.outcome) {
       this.showGameOver(summary.outcome);
@@ -217,31 +216,59 @@ export class StrategicMapScene {
     document.body.appendChild(box);
   }
 
-  private showTurnSummary(battles: BattleReport[]): void {
-    if (battles.length === 0) {
+  private showTurnSummary(summary: TurnSummary): void {
+    const { battles, events, defections } = summary;
+    const hasContent = battles.length > 0 || events.length > 0 || defections.length > 0;
+    if (!hasContent) {
       this.showToast(`${this.state.dateLabel} — 턴 종료`);
       return;
     }
 
-    const lines = battles.map(b => {
-      const atk = this.state.kingdoms.get(b.attackerKingdomId)?.nameKr ?? '?';
-      const def = this.state.kingdoms.get(b.defenderKingdomId)?.nameKr ?? '?';
-      const prov = this.state.provinces.get(b.provinceId)?.nameKr ?? '?';
-      const result = b.attackerWon ? `${atk} 점령!` : `${def} 방어 성공`;
-      return `${prov}: ${result} (아군손실 ${b.attackerLost} / 적군손실 ${b.defenderLost})`;
-    });
+    const sections: string[] = [];
+
+    if (events.length > 0) {
+      const evHtml = events.map(e => {
+        const color = e.tone === 'good' ? '#80c080' : e.tone === 'bad' ? '#d04040' : '#f5c842';
+        const tag = e.kind === 'historical' ? '【사건】' : '【발생】';
+        return `<div style="margin-bottom:6px;"><span style="color:${color};font-weight:bold;">${tag} ${e.title}</span><div style="color:#c8b080;font-size:12px;margin-top:2px;white-space:pre-line;">${e.body}</div></div>`;
+      }).join('');
+      sections.push(`<div style="margin-bottom:10px;">${evHtml}</div>`);
+    }
+
+    if (battles.length > 0) {
+      const battleHtml = battles.map(b => {
+        const atk = this.state.kingdoms.get(b.attackerKingdomId)?.nameKr ?? '?';
+        const def = this.state.kingdoms.get(b.defenderKingdomId)?.nameKr ?? '?';
+        const prov = this.state.provinces.get(b.provinceId)?.nameKr ?? '?';
+        const result = b.attackerWon ? `${atk} 점령!` : `${def} 방어 성공`;
+        const skills = b.skillTriggers.length > 0
+          ? `<div style="color:#a0c0ff;font-size:11px;margin-top:2px;">${b.skillTriggers.map(s => `· ${s.officerName} <em>${s.skill}</em>: ${s.effect}`).join('<br>')}</div>`
+          : '';
+        return `<div style="margin-bottom:6px;"><div>${prov}: ${result} (손실 ${b.attackerLost.toLocaleString()} / ${b.defenderLost.toLocaleString()})</div>${skills}</div>`;
+      }).join('');
+      sections.push(`<div style="margin-bottom:10px;"><div style="color:#f5c842;font-weight:bold;margin-bottom:4px;">전투 결과</div>${battleHtml}</div>`);
+    }
+
+    if (defections.length > 0) {
+      const defHtml = defections.map(d => {
+        const from = this.state.kingdoms.get(d.fromKingdomId)?.nameKr ?? '?';
+        const to = this.state.kingdoms.get(d.toKingdomId)?.nameKr ?? '?';
+        return `<div>· ${d.officerName}: ${from} → ${to}</div>`;
+      }).join('');
+      sections.push(`<div style="margin-bottom:10px;"><div style="color:#d04040;font-weight:bold;margin-bottom:4px;">이반</div>${defHtml}</div>`);
+    }
 
     const box = document.createElement('div');
     box.style.cssText = `
       position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
-      min-width:320px;max-width:480px;
+      min-width:360px;max-width:560px;max-height:80vh;overflow-y:auto;
       background:rgba(20,15,10,0.98);border:2px solid #f5c842;
       color:#e8d5a3;font-family:serif;padding:16px;z-index:400;
     `;
     box.innerHTML = `
-      <h3 style="margin:0 0 10px;color:#f5c842;">전투 결과 — ${this.state.dateLabel}</h3>
-      <div style="font-size:13px;line-height:2;">${lines.map(l => `<div>${l}</div>`).join('')}</div>
-      <button style="margin-top:12px;width:100%;padding:6px;background:#1a1008;border:1px solid #8b6914;color:#e8d5a3;font-family:serif;cursor:pointer;">확인</button>
+      <h3 style="margin:0 0 10px;color:#f5c842;border-bottom:1px solid #4a3a10;padding-bottom:6px;">${this.state.dateLabel} — 월간 보고</h3>
+      <div style="font-size:13px;line-height:1.7;">${sections.join('')}</div>
+      <button style="margin-top:8px;width:100%;padding:6px;background:#1a1008;border:1px solid #8b6914;color:#e8d5a3;font-family:serif;cursor:pointer;">확인</button>
     `;
     box.querySelector('button')!.onclick = () => box.remove();
     document.body.appendChild(box);

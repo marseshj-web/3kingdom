@@ -3,9 +3,13 @@ import { InternalAffairsSystem } from './InternalAffairsSystem';
 import { MilitarySystem } from './MilitarySystem';
 import { CombatResolver } from './CombatResolver';
 import { DiplomacySystem } from './DiplomacySystem';
+import { EventSystem } from './events/EventSystem';
+import { LoyaltySystem } from './LoyaltySystem';
 import { AIController } from './ai/AIController';
 import { bus } from '../core/EventBus';
 import type { BattleReport } from './CombatResolver';
+import type { EventResult } from './events/EventTypes';
+import type { DefectionResult } from './LoyaltySystem';
 
 export interface MonthAdvancedEvent {
   year: number;
@@ -16,6 +20,8 @@ export type GameOutcome = 'victory' | 'defeat' | null;
 
 export interface TurnSummary {
   battles: BattleReport[];
+  events: EventResult[];
+  defections: DefectionResult[];
   outcome: GameOutcome;
 }
 
@@ -24,9 +30,13 @@ export class TurnSystem {
   private militarySys = new MilitarySystem();
   private combatResolver = new CombatResolver();
   private diplomacy = new DiplomacySystem();
+  private events = new EventSystem();
+  private loyalty = new LoyaltySystem();
   private aiController = new AIController();
 
   get diplomacySystem(): DiplomacySystem { return this.diplomacy; }
+  get eventSystem(): EventSystem { return this.events; }
+  get loyaltySystem(): LoyaltySystem { return this.loyalty; }
 
   endPlayerTurn(state: GameState): TurnSummary {
     // 1. Player internal affairs tasks
@@ -71,7 +81,13 @@ export class TurnSystem {
     // 9. Diplomacy tick (truce expiry)
     this.diplomacy.tickMonth(state);
 
-    // 10. Mark defeated kingdoms
+    // 10. Loyalty drift + defection check
+    const defections = this.loyalty.processMonth(state);
+
+    // 11. Event evaluation (historical + random)
+    const events = this.events.processMonth(state);
+
+    // 12. Mark defeated kingdoms
     for (const k of state.kingdoms.values()) {
       if (!k.isDefeated && k.provinceIds.length === 0) {
         k.isDefeated = true;
@@ -82,7 +98,7 @@ export class TurnSystem {
     bus.emit<MonthAdvancedEvent>('turn:month:advanced', { year: state.year, month: state.month });
 
     const outcome = this.evaluateOutcome(state);
-    return { battles, outcome };
+    return { battles, events, defections, outcome };
   }
 
   private evaluateOutcome(state: GameState): GameOutcome {
