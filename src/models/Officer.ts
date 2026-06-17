@@ -2,6 +2,7 @@ import type { OfficerData, OfficerSkill } from '../data/officers/OfficerData';
 
 export class Officer {
   id: number;
+  nameKr: string;
   nameZh: string;
   nameEn: string;
   leadership: number;
@@ -23,6 +24,7 @@ export class Officer {
 
   constructor(data: OfficerData, currentYear: number) {
     this.id = data.id;
+    this.nameKr = data.nameKr;
     this.nameZh = data.nameZh;
     this.nameEn = data.nameEn;
     this.leadership = data.leadership;
@@ -38,7 +40,7 @@ export class Officer {
     this.age = currentYear - data.birthYear;
   }
 
-  get displayName(): string { return this.nameZh; }
+  get displayName(): string { return this.nameKr; }
 
   isAlive(year: number): boolean {
     return this.deathYear === null || year <= this.deathYear;

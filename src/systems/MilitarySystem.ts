@@ -45,7 +45,7 @@ export class MilitarySystem {
     return army;
   }
 
-  issueMarshOrder(state: GameState, armyId: number, targetProvinceId: number): boolean {
+  issueMarchOrder(state: GameState, armyId: number, targetProvinceId: number): boolean {
     const army = state.armies.get(armyId);
     if (!army || army.kingdomId !== state.playerKingdomId) return false;
 

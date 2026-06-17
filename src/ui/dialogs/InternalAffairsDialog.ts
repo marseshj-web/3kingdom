@@ -69,7 +69,7 @@ export class InternalAffairsDialog {
     const province = state.provinces.get(provinceId);
     if (!province) return;
 
-    this.titleEl.textContent = `${province.nameZh} — 내정`;
+    this.titleEl.textContent = `${province.nameKr} — 내정`;
     this.renderStats(province);
     this.renderOfficers(state, province);
     this.el.style.display = 'block';

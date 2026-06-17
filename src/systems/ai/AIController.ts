@@ -133,6 +133,13 @@ export class AIController {
       if (!adj) continue;
       if (adj.kingdomId === kingdom.id) continue; // own province
 
+      // skip allied / truce kingdoms
+      const adjKingdom = state.kingdoms.get(adj.kingdomId);
+      if (adjKingdom) {
+        const rel = kingdom.relations.get(adjKingdom.id);
+        if (rel && (rel.state === 'alliance' || rel.state === 'truce')) continue;
+      }
+
       // calculate enemy defender strength
       const enemyArmies = [...state.armies.values()].filter(
         a => a.provinceId === adjId && a.kingdomId !== kingdom.id

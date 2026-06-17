@@ -63,8 +63,8 @@ export class ProvincePanel {
     onRaiseArmy?: () => void,
   ): void {
     this.currentProvinceId = province.id;
-    this.nameEl.textContent = `${province.nameZh} (${province.nameEn})`;
-    const kName = kingdom ? kingdom.nameZh : '독립';
+    this.nameEl.textContent = province.nameKr;
+    const kName = kingdom ? kingdom.nameKr : '독립';
     this.kingdomEl.textContent = `세력: ${kName} · ${TERRAIN_LABEL[province.terrain] ?? province.terrain}`;
 
     this.statsEl.innerHTML = `

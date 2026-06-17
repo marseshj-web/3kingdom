@@ -2,6 +2,7 @@ export type TerrainType = 'plains' | 'mountains' | 'river' | 'coast' | 'swamp';
 
 export interface ProvinceData {
   id: number;
+  nameKr: string;
   nameZh: string;
   nameEn: string;
   region: string;

@@ -2,6 +2,7 @@ export type OfficerSkill = 'fire' | 'flood' | 'stone' | 'taunt' | 'inspire' | 'r
 
 export interface OfficerData {
   id: number;
+  nameKr: string;
   nameZh: string;
   nameEn: string;
   leadership: number;

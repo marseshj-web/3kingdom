@@ -29,7 +29,7 @@ export class OfficerCard {
     nameRow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;';
 
     const name = document.createElement('strong');
-    name.textContent = officer.nameZh;
+    name.textContent = officer.nameKr;
     name.style.cssText = 'color:#f5c842;font-size:14px;';
 
     const skills = document.createElement('span');

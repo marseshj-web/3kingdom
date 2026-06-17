@@ -2,6 +2,7 @@ import type { GameState } from '../models/GameState';
 import { InternalAffairsSystem } from './InternalAffairsSystem';
 import { MilitarySystem } from './MilitarySystem';
 import { CombatResolver } from './CombatResolver';
+import { DiplomacySystem } from './DiplomacySystem';
 import { AIController } from './ai/AIController';
 import { bus } from '../core/EventBus';
 import type { BattleReport } from './CombatResolver';
@@ -11,15 +12,21 @@ export interface MonthAdvancedEvent {
   month: number;
 }
 
+export type GameOutcome = 'victory' | 'defeat' | null;
+
 export interface TurnSummary {
   battles: BattleReport[];
+  outcome: GameOutcome;
 }
 
 export class TurnSystem {
   private iaSystem = new InternalAffairsSystem();
   private militarySys = new MilitarySystem();
   private combatResolver = new CombatResolver();
+  private diplomacy = new DiplomacySystem();
   private aiController = new AIController();
+
+  get diplomacySystem(): DiplomacySystem { return this.diplomacy; }
 
   endPlayerTurn(state: GameState): TurnSummary {
     // 1. Player internal affairs tasks
@@ -61,10 +68,44 @@ export class TurnSystem {
       this.processYearEnd(state);
     }
 
+    // 9. Diplomacy tick (truce expiry)
+    this.diplomacy.tickMonth(state);
+
+    // 10. Mark defeated kingdoms
+    for (const k of state.kingdoms.values()) {
+      if (!k.isDefeated && k.provinceIds.length === 0) {
+        k.isDefeated = true;
+      }
+    }
+
     state.phase = 'internal_affairs';
     bus.emit<MonthAdvancedEvent>('turn:month:advanced', { year: state.year, month: state.month });
 
-    return { battles };
+    const outcome = this.evaluateOutcome(state);
+    return { battles, outcome };
+  }
+
+  private evaluateOutcome(state: GameState): GameOutcome {
+    const player = state.playerKingdom;
+    if (!player) return null;
+    if (player.provinceIds.length === 0) return 'defeat';
+
+    const totalProvinces = state.provinces.size;
+    if (player.provinceIds.length === totalProvinces) return 'victory';
+
+    // 모든 다른 세력이 멸망했고 무주공산 외 모두 플레이어 소유면 승리
+    const aliveOthers = [...state.kingdoms.values()].filter(
+      k => k.id !== player.id && !k.isDefeated,
+    );
+    if (aliveOthers.length === 0) {
+      // 남은 무주공산도 점령했는지 확인
+      const ownerless = [...state.provinces.values()].filter(p => {
+        const owner = state.kingdoms.get(p.kingdomId);
+        return !owner || owner.isDefeated;
+      });
+      if (ownerless.length === 0) return 'victory';
+    }
+    return null;
   }
 
   private processYearEnd(state: GameState): void {

@@ -9,8 +9,11 @@ import { StrategicHUD } from '../ui/hud/StrategicHUD';
 import { InternalAffairsDialog } from '../ui/dialogs/InternalAffairsDialog';
 import { ArmyPanel } from '../ui/dialogs/ArmyPanel';
 import { RaiseArmyDialog } from '../ui/dialogs/RaiseArmyDialog';
+import { DiplomacyDialog } from '../ui/dialogs/DiplomacyDialog';
+import { RecruitDialog } from '../ui/dialogs/RecruitDialog';
 import { TurnSystem } from '../systems/TurnSystem';
 import { MilitarySystem } from '../systems/MilitarySystem';
+import { RecruitSystem } from '../systems/RecruitSystem';
 import { bus } from '../core/EventBus';
 import type { ProvinceClickEvent } from '../map/MapInteraction';
 import type { ArmySelectEvent } from '../map/ArmyTokenLayer';
@@ -18,6 +21,7 @@ import type { ProvinceData } from '../data/provinces/ProvinceData';
 import type { KingdomData } from '../data/scenarios/ScenarioData';
 import type { GameState } from '../models/GameState';
 import type { BattleReport } from '../systems/CombatResolver';
+import type { GameOutcome } from '../systems/TurnSystem';
 
 const MAP_COLS = 22;
 const MAP_ROWS = 20;
@@ -33,8 +37,11 @@ export class StrategicMapScene {
   private iaDialog: InternalAffairsDialog;
   private armyPanel: ArmyPanel;
   private raiseArmyDialog: RaiseArmyDialog;
+  private diplomacyDialog: DiplomacyDialog;
+  private recruitDialog: RecruitDialog;
   private turnSystem: TurnSystem;
   private militarySystem: MilitarySystem;
+  private recruitSystem: RecruitSystem;
 
   private provincesData: ProvinceData[];
   private state: GameState;
@@ -50,6 +57,7 @@ export class StrategicMapScene {
     this.state = state;
     this.turnSystem = new TurnSystem();
     this.militarySystem = new MilitarySystem();
+    this.recruitSystem = new RecruitSystem();
 
     // --- Pixi world ---
     this.world = new Container();
@@ -57,7 +65,7 @@ export class StrategicMapScene {
 
     this.camera = new Camera(app, this.world);
     this.tileMap = new TileMap(MAP_COLS, MAP_ROWS, provincesData);
-    this.overlay = new ProvinceOverlay(provincesData, kingdomsData);
+    this.overlay = new ProvinceOverlay(provincesData, kingdomsData, state.playerKingdomId);
     this.armyLayer = new ArmyTokenLayer();
 
     this.world.addChild(this.tileMap);
@@ -65,7 +73,11 @@ export class StrategicMapScene {
     this.world.addChild(this.armyLayer);
 
     // --- HTML UI ---
-    this.hud = new StrategicHUD(document.body, () => this.endTurn());
+    this.hud = new StrategicHUD(document.body, {
+      onEndTurn: () => this.endTurn(),
+      onOpenDiplomacy: () => this.diplomacyDialog.show(state),
+      onOpenRecruit: () => this.recruitDialog.show(state),
+    });
     this.panel = new ProvincePanel(document.body, (pid) => this.iaDialog.show(pid, state));
     this.iaDialog = new InternalAffairsDialog(document.body);
     this.armyPanel = new ArmyPanel(document.body, this.militarySystem, state, () => this.armyLayer.refresh(state));
@@ -73,6 +85,19 @@ export class StrategicMapScene {
       this.armyLayer.refresh(state);
       this.hud.update(state);
     });
+    this.diplomacyDialog = new DiplomacyDialog(
+      document.body,
+      this.turnSystem.diplomacySystem,
+      () => {
+        this.hud.update(state);
+        this.overlay.refreshOwnership(state.provinces, state.kingdoms, provincesData, kingdomsData);
+      },
+    );
+    this.recruitDialog = new RecruitDialog(
+      document.body,
+      this.recruitSystem,
+      () => this.hud.update(state),
+    );
 
     // --- Event wiring ---
     new MapInteraction(app, this.camera, this.tileMap);
@@ -124,6 +149,8 @@ export class StrategicMapScene {
         this.panel.hide();
         this.iaDialog.hide();
         this.armyPanel.hide();
+        this.diplomacyDialog.hide();
+        this.recruitDialog.hide();
       }
     });
 
@@ -138,11 +165,56 @@ export class StrategicMapScene {
     this.hud.update(this.state);
     this.armyLayer.refresh(this.state);
     this.overlay.refreshOwnership(this.state.provinces, this.state.kingdoms, this.provincesData,
-      [...this.state.kingdoms.values()].map(k => ({ id: k.id, provinceIds: k.provinceIds, nameZh: k.nameZh, nameEn: k.nameEn, color: k.color, rulerOfficerId: k.rulerOfficerId, aiPersonality: k.aiPersonality }))
+      [...this.state.kingdoms.values()].map(k => ({ id: k.id, provinceIds: k.provinceIds, nameKr: k.nameKr, nameZh: k.nameZh, nameEn: k.nameEn, color: k.color, rulerOfficerId: k.rulerOfficerId, aiPersonality: k.aiPersonality }))
     );
     if (this.iaDialog.isVisible) this.iaDialog.refresh();
     if (this.armyPanel.isVisible) this.armyPanel.refresh();
     this.showTurnSummary(summary.battles);
+
+    if (summary.outcome) {
+      this.showGameOver(summary.outcome);
+    }
+  }
+
+  private showGameOver(outcome: GameOutcome): void {
+    if (!outcome) return;
+    const isWin = outcome === 'victory';
+    const box = document.createElement('div');
+    box.style.cssText = `
+      position:fixed;inset:0;
+      background:radial-gradient(ellipse at center, rgba(40,20,10,0.85) 0%, rgba(10,5,2,0.97) 70%);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      color:#e8d5a3;font-family:serif;z-index:1000;
+    `;
+    const title = document.createElement('h1');
+    title.textContent = isWin ? '천하통일' : '멸망';
+    title.style.cssText = `
+      font-size:80px;margin:0;
+      color:${isWin ? '#f5c842' : '#d04040'};
+      text-shadow:0 0 24px ${isWin ? 'rgba(245,200,66,0.5)' : 'rgba(208,64,64,0.5)'};
+      letter-spacing:16px;
+    `;
+    const sub = document.createElement('div');
+    sub.textContent = isWin
+      ? `${this.state.playerKingdom?.nameKr ?? '귀하'}이(가) 천하를 통일하였습니다.`
+      : `${this.state.playerKingdom?.nameKr ?? '귀하'}이(가) 멸망하였습니다.`;
+    sub.style.cssText = 'font-size:18px;color:#c8b080;margin-top:12px;letter-spacing:4px;';
+
+    const date = document.createElement('div');
+    date.textContent = this.state.dateLabel;
+    date.style.cssText = 'font-size:14px;color:#a89880;margin-top:8px;';
+
+    const restart = document.createElement('button');
+    restart.textContent = '다시 시작 (페이지 새로고침)';
+    restart.style.cssText = `
+      margin-top:32px;padding:10px 32px;
+      background:#2a2010;border:1px solid #f5c842;color:#f5c842;
+      font-family:serif;font-size:14px;cursor:pointer;letter-spacing:2px;
+    `;
+    restart.onclick = () => window.location.reload();
+
+    box.append(title, sub, date, restart);
+    document.body.appendChild(box);
   }
 
   private showTurnSummary(battles: BattleReport[]): void {
@@ -152,9 +224,9 @@ export class StrategicMapScene {
     }
 
     const lines = battles.map(b => {
-      const atk = this.state.kingdoms.get(b.attackerKingdomId)?.nameZh ?? '?';
-      const def = this.state.kingdoms.get(b.defenderKingdomId)?.nameZh ?? '?';
-      const prov = this.state.provinces.get(b.provinceId)?.nameZh ?? '?';
+      const atk = this.state.kingdoms.get(b.attackerKingdomId)?.nameKr ?? '?';
+      const def = this.state.kingdoms.get(b.defenderKingdomId)?.nameKr ?? '?';
+      const prov = this.state.provinces.get(b.provinceId)?.nameKr ?? '?';
       const result = b.attackerWon ? `${atk} 점령!` : `${def} 방어 성공`;
       return `${prov}: ${result} (아군손실 ${b.attackerLost} / 적군손실 ${b.defenderLost})`;
     });
@@ -198,10 +270,10 @@ export class StrategicMapScene {
 
     for (const p of this.provincesData) {
       const span = document.createElement('span');
-      span.textContent = p.nameZh;
+      span.textContent = p.nameKr;
       span.style.cssText = `
-        position:absolute;font-size:10px;color:#1a0e00;
-        text-shadow:0 0 3px rgba(255,255,200,0.9);
+        position:absolute;font-size:11px;color:#1a0e00;font-weight:bold;
+        text-shadow:0 0 4px rgba(255,255,200,0.95);
         font-family:serif;white-space:nowrap;pointer-events:none;
       `;
       span.dataset['provinceId'] = String(p.id);

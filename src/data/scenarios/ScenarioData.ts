@@ -2,6 +2,7 @@ export type AIPersonality = 'aggressive' | 'defensive' | 'expansionist' | 'diplo
 
 export interface KingdomData {
   id: number;
+  nameKr: string;
   nameZh: string;
   nameEn: string;
   color: number;
@@ -12,6 +13,7 @@ export interface KingdomData {
 
 export interface ScenarioData {
   id: string;
+  nameKr: string;
   nameZh: string;
   nameEn: string;
   year: number;

@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "nameKr": "낙양",
     "nameZh": "洛陽",
     "nameEn": "Luoyang",
     "region": "central",
@@ -18,6 +19,7 @@
   },
   {
     "id": 2,
+    "nameKr": "진류",
     "nameZh": "陳留",
     "nameEn": "Chenliu",
     "region": "central",
@@ -35,6 +37,7 @@
   },
   {
     "id": 3,
+    "nameKr": "남양",
     "nameZh": "南陽",
     "nameEn": "Nanyang",
     "region": "central",
@@ -52,6 +55,7 @@
   },
   {
     "id": 4,
+    "nameKr": "동군",
     "nameZh": "東郡",
     "nameEn": "Dongjun",
     "region": "central",
@@ -69,6 +73,7 @@
   },
   {
     "id": 5,
+    "nameKr": "기주",
     "nameZh": "冀州",
     "nameEn": "Jizhou",
     "region": "hebei",
@@ -86,6 +91,7 @@
   },
   {
     "id": 6,
+    "nameKr": "유주",
     "nameZh": "幽州",
     "nameEn": "Youzhou",
     "region": "hebei",
@@ -103,6 +109,7 @@
   },
   {
     "id": 7,
+    "nameKr": "홍농",
     "nameZh": "弘農",
     "nameEn": "Hongnong",
     "region": "guanzhong",
@@ -120,6 +127,7 @@
   },
   {
     "id": 8,
+    "nameKr": "장안",
     "nameZh": "長安",
     "nameEn": "Chang'an",
     "region": "guanzhong",
@@ -137,6 +145,7 @@
   },
   {
     "id": 9,
+    "nameKr": "청주",
     "nameZh": "青州",
     "nameEn": "Qingzhou",
     "region": "hebei",
@@ -154,6 +163,7 @@
   },
   {
     "id": 10,
+    "nameKr": "발해",
     "nameZh": "渤海",
     "nameEn": "Bohai",
     "region": "hebei",
@@ -171,6 +181,7 @@
   },
   {
     "id": 11,
+    "nameKr": "요동",
     "nameZh": "遼東",
     "nameEn": "Liaodong",
     "region": "hebei",
@@ -188,6 +199,7 @@
   },
   {
     "id": 12,
+    "nameKr": "한중",
     "nameZh": "漢中",
     "nameEn": "Hanzhong",
     "region": "sichuan",
@@ -205,6 +217,7 @@
   },
   {
     "id": 13,
+    "nameKr": "상당",
     "nameZh": "上黨",
     "nameEn": "Shangdang",
     "region": "guanzhong",
@@ -222,6 +235,7 @@
   },
   {
     "id": 14,
+    "nameKr": "서주",
     "nameZh": "徐州",
     "nameEn": "Xuzhou",
     "region": "central",
@@ -239,6 +253,7 @@
   },
   {
     "id": 15,
+    "nameKr": "강하",
     "nameZh": "江夏",
     "nameEn": "Jiangxia",
     "region": "jing",
@@ -256,6 +271,7 @@
   },
   {
     "id": 16,
+    "nameKr": "형주",
     "nameZh": "荊州",
     "nameEn": "Jingzhou",
     "region": "jing",
@@ -273,6 +289,7 @@
   },
   {
     "id": 17,
+    "nameKr": "익주",
     "nameZh": "益州",
     "nameEn": "Yizhou",
     "region": "sichuan",
@@ -290,6 +307,7 @@
   },
   {
     "id": 18,
+    "nameKr": "파군",
     "nameZh": "巴郡",
     "nameEn": "Bajun",
     "region": "sichuan",
@@ -307,6 +325,7 @@
   },
   {
     "id": 19,
+    "nameKr": "영창",
     "nameZh": "永昌",
     "nameEn": "Yongchang",
     "region": "south",
@@ -324,6 +343,7 @@
   },
   {
     "id": 20,
+    "nameKr": "양주",
     "nameZh": "揚州",
     "nameEn": "Yangzhou",
     "region": "jiangnan",
@@ -341,6 +361,7 @@
   },
   {
     "id": 21,
+    "nameKr": "예장",
     "nameZh": "豫章",
     "nameEn": "Yuzhang",
     "region": "jiangnan",
@@ -358,6 +379,7 @@
   },
   {
     "id": 22,
+    "nameKr": "무릉",
     "nameZh": "武陵",
     "nameEn": "Wuling",
     "region": "jing",
@@ -375,6 +397,7 @@
   },
   {
     "id": 23,
+    "nameKr": "교지",
     "nameZh": "交趾",
     "nameEn": "Jiaozhi",
     "region": "south",
@@ -392,6 +415,7 @@
   },
   {
     "id": 24,
+    "nameKr": "건업",
     "nameZh": "建業",
     "nameEn": "Jianye",
     "region": "jiangnan",
@@ -409,6 +433,7 @@
   },
   {
     "id": 25,
+    "nameKr": "회계",
     "nameZh": "會稽",
     "nameEn": "Kuaiji",
     "region": "jiangnan",

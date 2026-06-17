@@ -74,14 +74,14 @@ export class ArmyPanel {
     const province = this.state.provinces.get(army.provinceId);
     const isPlayer = army.kingdomId === this.state.playerKingdomId;
 
-    this.titleEl.textContent = `군 — ${commander?.nameZh ?? '?'} 지휘`;
+    this.titleEl.textContent = `군 — ${commander?.nameKr ?? '?'} 지휘`;
 
     this.infoEl.innerHTML = `
-      <div>위치: ${province?.nameZh ?? '?'}</div>
+      <div>위치: ${province?.nameKr ?? '?'}</div>
       <div>병력: ${army.totalSoldiers.toLocaleString()}명</div>
       <div>보급: ${army.supplyLevel}%</div>
       <div>상태: ${this.statusLabel(army)}</div>
-      ${army.moveOrderThisTurn ? `<div style="color:#f5c842">이동 명령: ${this.state.provinces.get(army.moveOrderThisTurn)?.nameZh ?? '?'}</div>` : ''}
+      ${army.moveOrderThisTurn ? `<div style="color:#f5c842">이동 명령: ${this.state.provinces.get(army.moveOrderThisTurn)?.nameKr ?? '?'}</div>` : ''}
     `;
 
     this.actionsEl.innerHTML = '';
@@ -95,10 +95,10 @@ export class ArmyPanel {
         if (!adj) continue;
         const isEnemy = adj.kingdomId !== this.state.playerKingdomId && adj.kingdomId !== 0;
         const btn = this.makeBtn(
-          `→ ${adj.nameZh}${isEnemy ? ' ⚔' : ''}`,
+          `→ ${adj.nameKr}${isEnemy ? ' ⚔' : ''}`,
           isEnemy ? '#8b1a1a' : '#1a3a5a',
           () => {
-            this.militarySystem.issueMarshOrder(this.state, army.id, adjId);
+            this.militarySystem.issueMarchOrder(this.state, army.id, adjId);
             this.render();
             this.onArmyChanged();
           }

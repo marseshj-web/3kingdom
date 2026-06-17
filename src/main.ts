@@ -2,6 +2,7 @@ import { Application } from 'pixi.js';
 import { StrategicMapScene } from './scenes/StrategicMapScene';
 import { GameState } from './models/GameState';
 import { saveManager } from './core/SaveManager';
+import { TitleScreen, type StartOptions } from './ui/TitleScreen';
 import type { ProvinceData } from './data/provinces/ProvinceData';
 import type { OfficerData } from './data/officers/OfficerData';
 import type { ScenarioData, KingdomData } from './data/scenarios/ScenarioData';
@@ -10,11 +11,11 @@ import scenarioRaw from './data/scenarios/189_yellow_turbans.json';
 import officersRaw from './data/officers/officers.json';
 
 const provincesData = provincesRaw as ProvinceData[];
-const scenarioData = scenarioRaw as ScenarioData;
 const officersData = officersRaw as OfficerData[];
+const scenarios: ScenarioData[] = [scenarioRaw as ScenarioData];
 
-async function main() {
-  await saveManager.init();
+async function startGame(opts: StartOptions): Promise<void> {
+  const scenarioData = scenarios.find(s => s.id === opts.scenarioId)!;
 
   const app = new Application();
   await app.init({
@@ -28,14 +29,11 @@ async function main() {
   document.body.style.cssText = 'margin:0;overflow:hidden;background:#1a1008;';
   document.body.appendChild(app.canvas);
 
-  // 동탁(1번 세력)으로 플레이
-  const playerKingdomId = 1;
-
   const state = new GameState(
     scenarioData,
     provincesData,
     officersData,
-    playerKingdomId,
+    opts.playerKingdomId,
   );
 
   new StrategicMapScene(
@@ -44,6 +42,16 @@ async function main() {
     scenarioData.kingdoms as KingdomData[],
     state,
   );
+}
+
+async function main(): Promise<void> {
+  await saveManager.init();
+
+  const title = new TitleScreen(scenarios, (opts) => {
+    title.destroy();
+    void startGame(opts);
+  });
+  void title;
 }
 
 main().catch(console.error);

@@ -2,6 +2,7 @@ import type { ProvinceData, TerrainType } from '../data/provinces/ProvinceData';
 
 export class Province {
   id: number;
+  nameKr: string;
   nameZh: string;
   nameEn: string;
   region: string;
@@ -27,6 +28,7 @@ export class Province {
 
   constructor(data: ProvinceData) {
     this.id = data.id;
+    this.nameKr = data.nameKr;
     this.nameZh = data.nameZh;
     this.nameEn = data.nameEn;
     this.region = data.region;

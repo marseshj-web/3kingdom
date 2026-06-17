@@ -63,7 +63,7 @@ export class RaiseArmyDialog {
     this.state = state;
 
     const province = state.provinces.get(provinceId)!;
-    this.el.querySelector('#ra-province')!.textContent = `${province.nameZh} — 모병`;
+    this.el.querySelector('#ra-province')!.textContent = `${province.nameKr} — 모병`;
     this.el.querySelector<HTMLElement>('#ra-resources')!.innerHTML =
       `보유 식량: ${province.food.toLocaleString()} / 금: ${province.gold.toLocaleString()}`;
 
@@ -77,7 +77,7 @@ export class RaiseArmyDialog {
       for (const o of officers) {
         const opt = document.createElement('option');
         opt.value = String(o.id);
-        opt.textContent = `${o.nameZh} (통 ${o.leadership})`;
+        opt.textContent = `${o.nameKr} (통 ${o.leadership})`;
         select.appendChild(opt);
       }
     }
